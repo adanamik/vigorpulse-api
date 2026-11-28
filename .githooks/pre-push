@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    exec node .github/deploy/sync-env.mjs
+  fi
+done

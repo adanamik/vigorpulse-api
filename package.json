@@ -24,6 +24,7 @@
     "migration:run": "typeorm-ts-node-commonjs -d src/database/data-source.ts migration:run",
     "migration:revert": "typeorm-ts-node-commonjs -d src/database/data-source.ts migration:revert",
     "migration:generate": "typeorm-ts-node-commonjs -d src/database/data-source.ts migration:generate",
+    "sync:deploy-env": "node .github/deploy/sync-env.mjs",
     "seed:user-18-fit-plan": "node scripts/seed-user-18-fit-plan.js"
   },
   "dependencies": {
