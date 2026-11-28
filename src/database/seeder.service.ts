@@ -38,7 +38,8 @@ export class SeederService implements OnModuleInit {
         const email = "info@vigorpulse.com";
         const exists = await this.userRepo.findOne({ where: { email } });
         if (!exists) {
-            const password = this.config.get<string>("ADMIN_PASSWORD") || "StrongPass0151!";
+            const password =
+              this.config.get<string>('ADMIN_PASSWORD') || 'StrongPass0151!';
             const hash = await bcrypt.hash(password, 10);
             await this.userRepo.save(this.userRepo.create({
                 email,
