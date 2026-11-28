@@ -1,0 +1,41 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Install, build and activate
+    runs-on: [self-hosted, macOS, X64, macbook-vigorpulse-api]
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEPLOY_NODE_BIN: ${{ vars.DEPLOY_NODE_BIN }}
+      VIGORPULSE_API_ENV: ${{ secrets.VIGORPULSE_API_ENV }}
+    steps:
+      - name: Install dependencies, build dist and activate
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$(mktemp -d "$RUNNER_TEMP/vigorpulse-api.XXXXXXXX")"
+          trap 'rm -rf "$source_dir"' EXIT
+          printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN" |
+            curl --config - --fail --location --show-error --silent --retry 3 \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+              -o "$source_dir/source.tar.gz"
+          mkdir "$source_dir/repo"
+          tar -xzf "$source_dir/source.tar.gz" --strip-components=1 -C "$source_dir/repo"
+          cd "$source_dir/repo"
+          mkdir -p "$HOME/server"
+          /usr/bin/ruby .github/deploy/with-lock.rb "$HOME/server/vigorpulse-deploy.lock" \
+            /bin/bash .github/deploy/deploy.sh

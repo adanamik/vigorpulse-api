@@ -222,10 +222,25 @@ async function main() {
 
     await connection.beginTransaction();
 
-    const [mealPlanResult] = await connection.query(
-      "INSERT INTO meal_plans (startDate, createdAt, userId) VALUES (?, NOW(), ?)",
-      [getCurrentMondayInBaku(), USER_ID],
+    const [[existingMealPlan]] = await connection.query(
+      `SELECT mp.id FROM meal_plans mp
+       JOIN meal_entries me ON me.mealPlanId = mp.id
+       JOIN recipes r ON r.id = me.recipeId
+       WHERE mp.userId = ? AND r.originalName LIKE 'fit-plan-u18-%'
+       ORDER BY mp.createdAt DESC, mp.id DESC LIMIT 1`,
+      [USER_ID],
     );
+    let mealPlanId = existingMealPlan?.id;
+    if (mealPlanId) {
+      await connection.query("DELETE FROM meal_entries WHERE mealPlanId = ?", [mealPlanId]);
+      await connection.query("UPDATE meal_plans SET startDate = ?, createdAt = NOW() WHERE id = ?", [getCurrentMondayInBaku(), mealPlanId]);
+    } else {
+      const [mealPlanResult] = await connection.query(
+        "INSERT INTO meal_plans (startDate, createdAt, userId) VALUES (?, NOW(), ?)",
+        [getCurrentMondayInBaku(), USER_ID],
+      );
+      mealPlanId = mealPlanResult.insertId;
+    }
 
     for (const day of meals) {
       for (let index = 0; index < day.items.length; index += 1) {
@@ -233,7 +248,7 @@ async function main() {
         const [type, time] = day.items[index];
         await connection.query(
           "INSERT INTO meal_entries (dayNumber, type, time, mealPlanId, recipeId) VALUES (?, ?, ?, ?, ?)",
-          [day.day, type, time, mealPlanResult.insertId, recipeId],
+          [day.day, type, time, mealPlanId, recipeId],
         );
       }
     }
@@ -257,10 +272,18 @@ async function main() {
       }),
     }));
     const localizedPlan = { az: plan, en: plan, tr: plan, ru: plan };
-    await connection.query(
-      "INSERT INTO workout_plans (plan, createdAt, userId) VALUES (?, NOW(), ?)",
-      [JSON.stringify(localizedPlan), USER_ID],
+    const [[existingWorkoutPlan]] = await connection.query(
+      "SELECT id FROM workout_plans WHERE userId = ? AND plan LIKE '%barbell-bench-press-medium-grip%' ORDER BY createdAt DESC, id DESC LIMIT 1",
+      [USER_ID],
     );
+    if (existingWorkoutPlan) {
+      await connection.query("UPDATE workout_plans SET plan = ?, createdAt = NOW() WHERE id = ?", [JSON.stringify(localizedPlan), existingWorkoutPlan.id]);
+    } else {
+      await connection.query(
+        "INSERT INTO workout_plans (plan, createdAt, userId) VALUES (?, NOW(), ?)",
+        [JSON.stringify(localizedPlan), USER_ID],
+      );
+    }
 
     await connection.commit();
     console.log(`User ${USER_ID}: ${meals.reduce((sum, day) => sum + day.items.length, 0)} meal entries and ${plan.length} workout days saved.`);
