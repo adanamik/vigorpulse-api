@@ -40,6 +40,7 @@ import { SocialReport } from "./entities/social-report.entity";
 import { SocialBlock } from "./entities/social-block.entity";
 import { StepGoal } from "./entities/step-goal.entity";
 import { WalkSession } from "./entities/walk-session.entity";
+import { FitPlanDailyLog } from "./entities/fit-plan-daily-log.entity";
 
 import { AuthController } from "./controllers/auth.controller";
 import { ExerciseController } from "./controllers/exercise.controller";
@@ -57,6 +58,7 @@ import { SubscriptionController } from "./controllers/subscription.controller";
 import { DashboardController } from "./controllers/dashboard.controller";
 import { SocialController } from "./controllers/social.controller";
 import { StepController } from "./controllers/step.controller";
+import { FitPlanController } from "./controllers/fit-plan.controller";
 
 import { AuthService } from "./services/auth.service";
 import { AiService } from "./services/ai.service";
@@ -86,6 +88,7 @@ import { DashboardService } from "./services/dashboard.service";
 import { SocialService } from "./services/social.service";
 import { StorageService } from "./services/storage.service";
 import { StepService } from "./services/step.service";
+import { FitPlanService } from "./services/fit-plan.service";
 
 
 const entities = [
@@ -95,7 +98,7 @@ const entities = [
   Recipe, MealEntry, RecipeCategory, UserNotificationSetting, UserDevice,
   SubscriptionPlan, UserSubscription, Feedback,
   SocialProfile, Follow, Post, Story, StoryHighlight, StoryHighlightItem, StoryView, Like, Comment, SocialReport, SocialBlock,
-  StepGoal, WalkSession,
+  StepGoal, WalkSession, FitPlanDailyLog,
 ];
 
 @Module({
@@ -143,6 +146,8 @@ const entities = [
         password: config.get<string>("DB_PASS"),
         database: config.get<string>("DB_NAME"),
         entities,
+        migrations: [join(__dirname, "database/migrations/*{.ts,.js}")],
+        migrationsRun: true,
         synchronize: config.get<string>("DB_SYNC") === "true",
         charset: "utf8mb4",
       }),
@@ -168,6 +173,7 @@ const entities = [
     DashboardController,
     SocialController,
     StepController,
+    FitPlanController,
   ],
   providers: [
     AuthService,
@@ -193,6 +199,7 @@ const entities = [
     SocialService,
     StorageService,
     StepService,
+    FitPlanService,
     ClientAccessMiddleware,
     {
       provide: APP_GUARD,
@@ -220,6 +227,7 @@ export class AppModule implements NestModule {
       DashboardController,
       SocialController,
       StepController,
+      FitPlanController,
     );
   }
 }
