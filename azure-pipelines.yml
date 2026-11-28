@@ -1,0 +1,47 @@
+trigger:
+  - main
+
+jobs:
+  - job: 'Deploy_and_Start'
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '22.x'
+        displayName: 'Install Node.js'
+
+      - script: |
+          npm install --force
+          npm run build
+        displayName: 'Install & Build Backend'
+
+      - task: CopyFilesOverSSH@0
+        inputs:
+          sshEndpoint: 'BackServer'
+          sourceFolder: '$(Build.SourcesDirectory)'
+          contents: |
+            dist/**
+            package.json
+            package-lock.json
+            .env
+          targetFolder: '/var/www/vigorpulse'
+          readyTimeout: '20000'
+        displayName: 'Copy Build Files to Server'
+
+      - task: SSH@0
+        inputs:
+          sshEndpoint: 'BackServer'
+          runOptions: 'inline'
+          inline: |
+            export NODE_NO_WARNINGS=1
+            
+            cd /var/www/vigorpulse
+            npm install --force --omit=dev
+            
+            pm2 flush
+            
+            pm2 restart all
+          failOnStdErr: false
+        timeoutInMinutes: 20
+        displayName: 'Restart All Services'

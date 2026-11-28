@@ -1,0 +1,66 @@
+/* ============================================================
+   GYM HANDBOOK — ÇAP VƏ A4 PDF SƏNƏD STRUKTURU (AZƏRBAYCAN DİLİNDƏ)
+   Namig Abdukarimov | Çap üçün optimallaşdırılıb
+   ============================================================ */
+
+@page {
+  size: A4 portrait;
+  margin: 18mm 15mm 18mm 15mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-shadow: none !important;
+  }
+
+  html, body {
+    background: #09090B !important;
+    color: #E2E2E6 !important;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .header, .timer-float, .icon-btn, button, .no-print {
+    display: none !important;
+  }
+
+  .main-area {
+    padding-top: 0 !important;
+  }
+
+  /* Hər məşq günü yeni səhifədən başlayır */
+  .day-section {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* Kartların səhifə ortasında bölünməsini əngəlləyir */
+  .ex-card, .info-card, .supplements-box {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 20px !important;
+    border: 1px solid rgba(212, 175, 55, 0.3) !important;
+  }
+
+  .ex-body {
+    display: grid !important;
+    grid-template-columns: 280px 1fr !important;
+  }
+
+  .ex-svg-box svg {
+    max-height: 160px;
+  }
+
+  table {
+    width: 100% !important;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 8px 10px !important;
+    border: 1px solid rgba(212, 175, 55, 0.2) !important;
+  }
+}
